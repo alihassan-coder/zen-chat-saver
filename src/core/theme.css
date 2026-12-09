@@ -1,0 +1,324 @@
+/* Zen design tokens for the extension pages (library, popup).
+   Palette "White, black and orange" (dealt by the taste skill for an AI product): a near-black room, a muted
+   orange accent for the one primary action, focus and selection, and a warm lantern gold that marks what
+   you chose to keep (stars, the dot in the logo). Light mode is the same system on paper.
+   Type: Mona Sans for everything you read in the interface, Geist Mono for codes and numbers; both
+   bundled with the extension (OFL), nothing is fetched from the network.
+   Components never hard-code values: colour, space, radius, type and motion all come from here.
+   A page can force a theme with <html data-theme="light|dark">; otherwise it follows the system. */
+@font-face { font-family: "Zen Sans"; src: url("../fonts/MonaSans.woff2") format("woff2"); font-weight: 200 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Zen Mono"; src: url("../fonts/GeistMono.woff2") format("woff2"); font-weight: 400 600; font-style: normal; font-display: swap; }
+
+:root {
+	color-scheme: light;
+	/* colour: light (paper) */
+	--bg: #f5f5f7; --surface: #ffffff; --raised: #ffffff; --sunken: #ebebf0; --sel: #e8e8ed; --bubble: #f0f0f3;
+	--hover: rgba(29, 29, 31, 0.05); --press: rgba(29, 29, 31, 0.085);
+	--text: #1d1d1f; --text-2: #424245; --text-3: #6e6e73;
+	--line: rgba(29, 29, 31, 0.09); --line-strong: rgba(29, 29, 31, 0.16);
+	--accent: #d9480f; --accent-hover: #c2410c; --accent-ink: #ffffff; --accent-soft: rgba(217, 72, 15, 0.12); --accent-glow: rgba(217, 72, 15, 0.28);
+	--lantern: #d9480f; --lantern-soft: rgba(217, 72, 15, 0.14);
+	--danger: #b5412f; --danger-soft: rgba(181, 65, 47, 0.1); --warn: #d9480f; --ok: #248a3d;
+	--star: var(--lantern); --mark: rgba(217, 72, 15, 0.22); --mark-current: rgba(217, 72, 15, 0.48);
+	--overlay: rgba(18, 18, 18, 0.36);
+	--edge: inset 0 1px 0 rgba(255, 255, 255, 0.7); /* the lit top edge raised surfaces carry */
+	/* space (4px grid) */
+	--s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+	/* radius: one soft scale */
+	--r-sm: 8px; --r: 10px; --r-lg: 14px; --r-xl: 20px;
+	/* type */
+	--font-ui: "Zen Sans", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+	--font-read: "Tiempos Text", "Iowan Old Style", "Charter", "Palatino Linotype", Palatino, Georgia, serif;
+	--font-mono: "Zen Mono", ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+	/* depth: only floating things get a shadow */
+	--shadow-sm: 0 1px 2px rgba(20, 20, 20, 0.06), 0 0 0 1px var(--line);
+	--shadow-pop: 0 0 0 1px var(--line), 0 14px 36px -10px rgba(20, 20, 20, 0.22), 0 3px 8px -3px rgba(20, 20, 20, 0.08);
+	--focus: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent), 0 0 0 7px var(--accent-soft);
+	/* motion (Emil: strong ease-out for UI, exits faster than entries, nothing over 300ms) */
+	--ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+	--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+	--dur-press: 140ms; --dur-fast: 160ms; --dur: 220ms; --dur-exit: 150ms;
+	/* scrollbars */
+	--scroll-thumb: rgba(29, 29, 31, 0.18); --scroll-thumb-hover: rgba(29, 29, 31, 0.32);
+}
+/* dark (the charcoal room): default when the system is dark, or forced with data-theme="dark" */
+:root[data-theme="dark"] {
+	color-scheme: dark;
+	--bg: #0b0b0c; --surface: #1c1c1e; --raised: #2c2c2e; --sunken: #000000; --sel: #2c2c2e; --bubble: #262628;
+	--hover: rgba(245, 245, 247, 0.05); --press: rgba(245, 245, 247, 0.085);
+	--text: #f5f5f7; --text-2: #c7c7cc; --text-3: #8e8e93;
+	--line: rgba(245, 245, 247, 0.08); --line-strong: rgba(245, 245, 247, 0.15);
+	--accent: #ff9f0a; --accent-hover: #ffb340; --accent-ink: #1a0e00; --accent-soft: rgba(255, 159, 10, 0.16); --accent-glow: rgba(255, 159, 10, 0.34);
+	--lantern: #ff9f0a; --lantern-soft: rgba(255, 159, 10, 0.15);
+	--danger: #e5806f; --danger-soft: rgba(229, 128, 111, 0.13); --warn: #ff9f0a; --ok: #30d158;
+	--mark: rgba(255, 159, 10, 0.22); --mark-current: rgba(255, 159, 10, 0.46);
+	--overlay: rgba(0, 0, 0, 0.62);
+	--edge: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+	--shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4), 0 0 0 1px var(--line);
+	--shadow-pop: 0 0 0 1px var(--line-strong), 0 18px 44px -12px rgba(0, 0, 0, 0.7), 0 4px 10px -4px rgba(0, 0, 0, 0.45);
+	--scroll-thumb: rgba(245, 245, 247, 0.16); --scroll-thumb-hover: rgba(245, 245, 247, 0.3);
+}
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme="light"]) {
+		color-scheme: dark;
+		--bg: #0b0b0c; --surface: #1c1c1e; --raised: #2c2c2e; --sunken: #000000; --sel: #2c2c2e; --bubble: #262628;
+		--hover: rgba(245, 245, 247, 0.05); --press: rgba(245, 245, 247, 0.085);
+		--text: #f5f5f7; --text-2: #c7c7cc; --text-3: #8e8e93;
+		--line: rgba(245, 245, 247, 0.08); --line-strong: rgba(245, 245, 247, 0.15);
+		--accent: #ff9f0a; --accent-hover: #ffb340; --accent-ink: #1a0e00; --accent-soft: rgba(255, 159, 10, 0.16); --accent-glow: rgba(255, 159, 10, 0.34);
+		--lantern: #ff9f0a; --lantern-soft: rgba(255, 159, 10, 0.15);
+		--danger: #e5806f; --danger-soft: rgba(229, 128, 111, 0.13); --warn: #ff9f0a; --ok: #30d158;
+		--mark: rgba(255, 159, 10, 0.22); --mark-current: rgba(255, 159, 10, 0.46);
+		--overlay: rgba(0, 0, 0, 0.62);
+		--edge: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+		--shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4), 0 0 0 1px var(--line);
+		--shadow-pop: 0 0 0 1px var(--line-strong), 0 18px 44px -12px rgba(0, 0, 0, 0.7), 0 4px 10px -4px rgba(0, 0, 0, 0.45);
+		--scroll-thumb: rgba(245, 245, 247, 0.16); --scroll-thumb-hover: rgba(245, 245, 247, 0.3);
+	}
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { font-family: var(--font-ui); font-feature-settings: "ss01", "cv11"; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+code, kbd, pre, samp { font-family: var(--font-mono); }
+.hidden { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+::selection { background: var(--accent-soft); color: inherit; }
+
+/* scrollbars: thin, quiet, and only as loud as your attention */
+* { scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--scroll-thumb); background-clip: padding-box; border: 3px solid transparent; border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background-color: var(--scroll-thumb-hover); }
+::-webkit-scrollbar-corner { background: transparent; }
+
+/* shared controls */
+button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: none; box-shadow: var(--focus); border-radius: var(--r-sm); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); height: 34px; padding: 0 var(--s3); font-size: 13px; font-weight: 550; line-height: 1; letter-spacing: -0.005em; white-space: nowrap; color: var(--text); background: var(--raised); border: 0; border-radius: var(--r); box-shadow: var(--shadow-sm), var(--edge); transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease; }
+.btn:active:not(:disabled) { transform: scale(0.97); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-primary { color: var(--accent-ink); background: var(--accent); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 6px 16px -8px var(--accent-glow); }
+.btn-quiet { background: transparent; box-shadow: none; }
+.btn-danger { color: var(--danger); }
+.icon-btn { display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0; color: var(--text-2); background: transparent; border: 0; border-radius: var(--r); transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-fast) ease, color var(--dur-fast) ease; }
+.icon-btn:active { transform: scale(0.92); }
+.icon-btn[aria-pressed="true"] { color: var(--star); }
+.icon-btn.is-active { background: var(--sel); color: var(--text); }
+@media (hover: hover) and (pointer: fine) {
+	.btn:hover:not(:disabled) { background: var(--sunken); }
+	.btn-primary:hover:not(:disabled) { background: var(--accent-hover); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 8px 20px -8px var(--accent-glow); }
+	.btn-quiet:hover:not(:disabled) { background: var(--hover); }
+	.icon-btn:hover { background: var(--hover); color: var(--text); }
+}
+
+/* switch */
+.switch { appearance: none; -webkit-appearance: none; flex: none; position: relative; width: 36px; height: 22px; margin: 0; border-radius: 999px; background: var(--line-strong); cursor: pointer; transition: background-color var(--dur) var(--ease-out), box-shadow var(--dur) ease; }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); transition: transform var(--dur) var(--ease-out), width var(--dur-press) var(--ease-out); }
+.switch:active::after { width: 19px; }
+.switch:checked { background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.switch:checked::after { transform: translateX(14px); }
+.switch:checked:active::after { transform: translateX(11px); }
+.switch:focus-visible { box-shadow: var(--focus); }
+
+/* Native dropdowns (kept for forms and as the fallback under the custom dropdown in dropdown.js). */
+.select { appearance: none; -webkit-appearance: none; height: 34px; padding: 0 30px 0 var(--s3); font: inherit; font-size: 13px; line-height: 32px; color: var(--text); background-color: var(--raised); background-repeat: no-repeat; background-position: right 10px center; background-size: 12px 12px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%238b8c86' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E"); border: 0; border-radius: var(--r); box-shadow: var(--shadow-sm), var(--edge); cursor: pointer; text-overflow: ellipsis; }
+.select:focus-visible { outline: none; box-shadow: var(--focus); }
+.select:disabled { opacity: 0.5; cursor: not-allowed; }
+.select option { color: var(--text); background: var(--surface); }
+
+@media (prefers-reduced-motion: reduce) {
+	*, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; animation-iteration-count: 1 !important; }
+}
+
+/* =====================================================================================================
+   Liquid glass (added for the extension pages). Everything below is additive: new tokens, a .glass
+   material, the custom dropdown and the scrollbars. Glass is a floating layer: big blur + saturation so
+   the soft ambient light behind it refracts, a vertical sheen, a 1px lit top edge, a hairline rim and a
+   stack of soft shadows. Heavier for structure (sidebar), lighter and denser for things you act on.
+   ===================================================================================================== */
+:root {
+	--r-2xl: 24px; --r-3xl: 30px;
+	--blur-glass: blur(32px) saturate(180%);
+	--blur-glass-heavy: blur(40px) saturate(190%);
+	/* the room behind the glass: paper with a whisper of orange light and a far-off lantern */
+	--ambient:
+		radial-gradient(46vw 70vh at 4% 8%, rgba(217, 72, 15, 0.22), transparent 72%),
+		radial-gradient(44vw 40vh at 80% -12%, rgba(217, 72, 15, 0.10), transparent 70%),
+		radial-gradient(48vw 50vh at 108% 112%, rgba(217, 72, 15, 0.11), transparent 70%),
+		radial-gradient(40vw 40vh at 62% 18%, rgba(255, 255, 255, 0.85), transparent 70%);
+	--glass: rgba(255, 255, 255, 0.56);
+	--glass-strong: rgba(250, 250, 248, 0.88);
+	--glass-raised: rgba(255, 255, 255, 0.92);
+	--glass-control: rgba(255, 255, 255, 0.70);
+	--glass-hover: rgba(29, 29, 31, 0.045);
+	--glass-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.12) 38%, rgba(255, 255, 255, 0) 100%);
+	--glass-rim: rgba(29, 29, 31, 0.07);
+	--glass-hi: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+	--glass-shadow: 0 0 0 0.5px var(--glass-rim), 0 1px 2px rgba(20, 20, 20, 0.04), 0 10px 30px -12px rgba(20, 20, 20, 0.14), 0 30px 60px -30px rgba(20, 20, 20, 0.16);
+	--glass-shadow-pop: 0 0 0 0.5px rgba(29, 29, 31, 0.10), 0 2px 6px rgba(20, 20, 20, 0.06), 0 18px 44px -12px rgba(20, 20, 20, 0.24), 0 40px 80px -40px rgba(20, 20, 20, 0.22);
+	--raised-shadow: 0 0 0 0.5px var(--glass-rim), 0 1px 2px rgba(20, 20, 20, 0.06), 0 6px 16px -8px rgba(20, 20, 20, 0.14);
+	--lantern-glow: drop-shadow(0 0 6px rgba(217, 72, 15, 0.45));
+	--accent-line: linear-gradient(180deg, #7a9a78, var(--accent));
+	--code-glass: rgba(255, 255, 255, 0.55);
+}
+:root[data-theme="dark"] {
+	--ambient:
+		radial-gradient(46vw 70vh at 4% 8%, rgba(255, 159, 10, 0.24), transparent 72%),
+		radial-gradient(44vw 40vh at 78% -12%, rgba(255, 159, 10, 0.11), transparent 70%),
+		radial-gradient(50vw 55vh at 108% 112%, rgba(255, 159, 10, 0.09), transparent 70%),
+		radial-gradient(40vw 36vh at 58% 40%, rgba(245, 245, 247, 0.03), transparent 70%);
+	--glass: rgba(36, 36, 35, 0.50);
+	--glass-strong: rgba(30, 30, 29, 0.88);
+	--glass-raised: rgba(255, 255, 255, 0.075);
+	--glass-control: rgba(255, 255, 255, 0.055);
+	--glass-hover: rgba(255, 255, 255, 0.045);
+	--glass-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.015) 40%, rgba(255, 255, 255, 0) 100%);
+	--glass-rim: rgba(255, 255, 255, 0.075);
+	--glass-hi: inset 0 1px 0 rgba(255, 255, 255, 0.10), inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+	--glass-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.6), 0 1px 2px rgba(0, 0, 0, 0.3), 0 14px 36px -12px rgba(0, 0, 0, 0.55), 0 40px 80px -40px rgba(0, 0, 0, 0.6);
+	--glass-shadow-pop: 0 0 0 0.5px rgba(0, 0, 0, 0.7), 0 2px 6px rgba(0, 0, 0, 0.35), 0 22px 50px -14px rgba(0, 0, 0, 0.7), 0 44px 90px -40px rgba(0, 0, 0, 0.7);
+	--raised-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 20px -10px rgba(0, 0, 0, 0.55);
+	--lantern-glow: drop-shadow(0 0 7px rgba(255, 159, 10, 0.55));
+	--accent-line: linear-gradient(180deg, #b3c7b2, var(--accent));
+	--code-glass: rgba(255, 255, 255, 0.03);
+}
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme="light"]) {
+		--ambient:
+			radial-gradient(46vw 70vh at 4% 8%, rgba(255, 159, 10, 0.24), transparent 72%),
+			radial-gradient(44vw 40vh at 78% -12%, rgba(255, 159, 10, 0.11), transparent 70%),
+			radial-gradient(50vw 55vh at 108% 112%, rgba(255, 159, 10, 0.09), transparent 70%),
+			radial-gradient(40vw 36vh at 58% 40%, rgba(245, 245, 247, 0.03), transparent 70%);
+		--glass: rgba(36, 36, 35, 0.50);
+		--glass-strong: rgba(30, 30, 29, 0.88);
+		--glass-raised: rgba(255, 255, 255, 0.075);
+		--glass-control: rgba(255, 255, 255, 0.055);
+		--glass-hover: rgba(255, 255, 255, 0.045);
+		--glass-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.015) 40%, rgba(255, 255, 255, 0) 100%);
+		--glass-rim: rgba(255, 255, 255, 0.075);
+		--glass-hi: inset 0 1px 0 rgba(255, 255, 255, 0.10), inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+		--glass-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.6), 0 1px 2px rgba(0, 0, 0, 0.3), 0 14px 36px -12px rgba(0, 0, 0, 0.55), 0 40px 80px -40px rgba(0, 0, 0, 0.6);
+		--glass-shadow-pop: 0 0 0 0.5px rgba(0, 0, 0, 0.7), 0 2px 6px rgba(0, 0, 0, 0.35), 0 22px 50px -14px rgba(0, 0, 0, 0.7), 0 44px 90px -40px rgba(0, 0, 0, 0.7);
+		--raised-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 20px -10px rgba(0, 0, 0, 0.55);
+		--lantern-glow: drop-shadow(0 0 7px rgba(255, 159, 10, 0.55));
+		--accent-line: linear-gradient(180deg, #b3c7b2, var(--accent));
+		--code-glass: rgba(255, 255, 255, 0.03);
+	}
+}
+
+/* the page itself: a quiet room with light in it, fixed so the glass has something to bend */
+.zen-ambient { background-color: var(--bg); background-image: var(--ambient); background-attachment: fixed; background-repeat: no-repeat; }
+
+/* the material */
+.glass {
+	background-color: var(--glass);
+	background-image: var(--glass-sheen);
+	-webkit-backdrop-filter: var(--blur-glass); backdrop-filter: var(--blur-glass);
+	box-shadow: var(--glass-hi), var(--glass-shadow);
+}
+.glass-strong {
+	background-color: var(--glass-strong);
+	background-image: var(--glass-sheen);
+	-webkit-backdrop-filter: var(--blur-glass-heavy); backdrop-filter: var(--blur-glass-heavy);
+	box-shadow: var(--glass-hi), var(--glass-shadow-pop);
+}
+
+/* buttons pick up the material: a lit top edge and a hairline rim instead of a flat border */
+.btn { background-color: var(--glass-control); background-image: var(--glass-sheen); box-shadow: var(--glass-hi), var(--raised-shadow); }
+.btn-primary { background-color: var(--accent); background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0) 60%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 0 0 0.5px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.16), 0 8px 20px -8px var(--accent-glow); }
+.btn-quiet { background-image: none; box-shadow: none; }
+.icon-btn[aria-pressed="true"] svg { filter: var(--lantern-glow); }
+@media (hover: hover) and (pointer: fine) {
+	.btn:hover:not(:disabled):not(.btn-primary):not(.btn-quiet) { background-color: var(--glass-raised); background-image: var(--glass-sheen); }
+	.btn-primary:hover:not(:disabled) { background-color: var(--accent-hover); background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 60%); }
+}
+
+/* scrollbars: a slim floating pill that brightens when you reach for the scrolling area.
+   Chromium ignores ::-webkit-scrollbar while scrollbar-color is set, so hand it back to the pseudo-elements there. */
+@supports selector(::-webkit-scrollbar) {
+	* { scrollbar-width: auto; scrollbar-color: auto; }
+	::-webkit-scrollbar { width: 12px; height: 12px; background: transparent; }
+	::-webkit-scrollbar-track { background: transparent; }
+	::-webkit-scrollbar-thumb { min-height: 40px; background-color: color-mix(in srgb, var(--scroll-thumb) 55%, transparent); background-clip: padding-box; border: 4px solid transparent; border-radius: 99px; }
+	:hover::-webkit-scrollbar-thumb { background-color: var(--scroll-thumb); }
+	::-webkit-scrollbar-thumb:hover { background-color: var(--scroll-thumb-hover); border-width: 3px; }
+	::-webkit-scrollbar-thumb:active { background-color: var(--scroll-thumb-hover); border-width: 3px; }
+	::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+	::-webkit-scrollbar-corner { background: transparent; }
+}
+
+/* ------------------------------------------------------------------------------------------------
+   Custom dropdown (src/pages/shared/dropdown.js). The native <select class="select"> stays in the DOM as
+   the source of truth; it gets .dd-native and the glass button + listbox below stand in for it.
+   Opens from its trigger edge (scale .97 -> 1 + fade, 180ms strong ease-out), closes faster (120ms),
+   and appears instantly when opened from the keyboard.
+   ------------------------------------------------------------------------------------------------ */
+.select.dd-native { display: none !important; }
+.dd { position: relative; display: inline-flex; min-width: 0; vertical-align: middle; }
+.dd-btn {
+	display: flex; align-items: center; gap: var(--s2); width: 100%; min-width: 0; height: 34px; padding: 0 9px 0 var(--s3);
+	font: inherit; font-size: 13px; font-weight: 520; letter-spacing: -0.003em; text-align: left; color: var(--text);
+	background-color: var(--glass-control); background-image: var(--glass-sheen); border: 0; border-radius: var(--r);
+	box-shadow: var(--glass-hi), var(--raised-shadow);
+	transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
+}
+.dd-btn:active:not(:disabled) { transform: scale(0.97); }
+.dd-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.dd-btn:focus-visible { box-shadow: var(--focus); }
+.dd-btn[aria-expanded="true"] { background-color: var(--glass-raised); }
+.dd-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dd-chev { flex: none; display: grid; place-items: center; width: 18px; height: 18px; color: var(--text-3); border-radius: 6px; transition: color var(--dur-fast) ease; }
+.dd-btn[aria-expanded="true"] .dd-chev { color: var(--text); }
+
+.dd-pop {
+	position: fixed; z-index: 1000; top: 0; left: 0; min-width: 184px; max-width: min(320px, calc(100vw - 16px)); overflow-y: auto; overscroll-behavior: contain;
+	padding: 5px; color: var(--text); border-radius: var(--r-lg);
+	background-color: var(--glass-strong); background-image: var(--glass-sheen);
+	-webkit-backdrop-filter: var(--blur-glass-heavy); backdrop-filter: var(--blur-glass-heavy);
+	box-shadow: var(--glass-hi), var(--glass-shadow-pop);
+	transform-origin: var(--dd-origin, top left);
+	transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
+	outline: none;
+}
+.dd-pop[hidden] { display: none; }
+.dd-pop[data-state="enter"] { opacity: 0; transform: translateY(var(--dd-shift, -4px)) scale(0.97); }
+.dd-pop[data-state="exit"] { opacity: 0; transform: scale(0.99); transition-duration: 120ms; }
+.dd-pop[data-instant] { transition: none; }
+.dd-opt {
+	position: relative; display: flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px 0 6px;
+	font-size: 13px; font-weight: 480; line-height: 1.3; letter-spacing: -0.003em; color: var(--text);
+	border-radius: 9px; cursor: default; user-select: none; white-space: nowrap;
+}
+.dd-opt[data-active] { background-color: var(--glass-hover); box-shadow: inset 0 0 0 0.5px var(--glass-rim); }
+.dd-opt[aria-selected="true"] { font-weight: 600; }
+.dd-opt[aria-disabled="true"] { opacity: 0.45; }
+.dd-check { flex: none; display: grid; place-items: center; width: 18px; height: 18px; color: var(--accent); opacity: 0; transform: scale(0.8); }
+.dd-opt[aria-selected="true"] .dd-check { opacity: 1; transform: none; }
+.dd-sep { height: 1px; margin: 4px 8px; background: var(--line); }
+.dd-group { padding: 8px 10px 3px 30px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3); }
+@media (hover: hover) and (pointer: fine) {
+	.dd-btn:hover:not(:disabled) { background-color: var(--glass-raised); }
+	.dd-btn:hover:not(:disabled) .dd-chev { color: var(--text-2); }
+}
+
+/* accessibility: less see-through, more contrast, gentler motion */
+@media (prefers-reduced-transparency: reduce) {
+	.glass, .glass-strong, .dd-pop { background-color: var(--surface); background-image: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-contrast: more) {
+	.glass, .glass-strong, .dd-pop, .dd-btn, .btn { box-shadow: 0 0 0 1px var(--line-strong), var(--raised-shadow); }
+}
+@media (prefers-reduced-motion: reduce) {
+	.dd-pop[data-state="enter"], .dd-pop[data-state="exit"] { transform: none; }
+}
+
+/* ===== Plain finish =====================================================================================
+   Zen's look is white, black and one orange. No glowing blobs, coloured glows, gradient sheens or sparkle:
+   solid surfaces, hairline edges, honest shadows. These overrides win over anything above. */
+:root, :root[data-theme="dark"] {
+	--ambient: none; --glass-sheen: none; --lantern-glow: none; --accent-glow: transparent; --accent-line: var(--accent);
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ambient: none; --glass-sheen: none; --lantern-glow: none; --accent-glow: transparent; --accent-line: var(--accent); } }
+body.zen-ambient { background-image: none !important; background-color: var(--bg) !important; }
+.btn-primary, .btn-primary:hover:not(:disabled) { background-image: none !important; }

@@ -1,0 +1,148 @@
+{
+  "manifest_version": 3,
+  "name": "Zen for Claude and ChatGPT",
+  "version": "1.3.0",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "{236c6889-52b6-4454-bc4b-5a2ad18effa2}",
+      "strict_min_version": "142.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    }
+  },
+  "description": "Save incognito Claude and temporary ChatGPT chats privately on your device. Live context, usage and token meters.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "96": "icons/icon96.png",
+    "128": "icons/icon128.png",
+    "256": "icons/icon256.png"
+  },
+  "action": {
+    "default_title": "Zen",
+    "default_popup": "src/pages/popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "96": "icons/icon96.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "permissions": [
+    "storage",
+    "unlimitedStorage",
+    "clipboardWrite"
+  ],
+  "background": {
+    "service_worker": "src/background.js",
+    "scripts": [
+      "src/background.js"
+    ]
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://claude.ai/*"
+      ],
+      "js": [
+        "src/injected/core.js",
+        "src/sites/claude/bridge.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://claude.ai/*"
+      ],
+      "css": [
+        "src/content/styles.css"
+      ],
+      "js": [
+        "src/content/toast.js",
+        "src/content/bridge-client.js",
+        "src/vendor/o200k_base.js",
+        "src/core/tokens.js",
+        "src/core/store.js",
+        "src/core/lock.js",
+        "src/core/sites.js",
+        "src/core/compose.js",
+        "src/core/features.js",
+        "src/core/icons.js",
+        "src/sites/claude/constants.js",
+        "src/sites/claude/ui.js",
+        "src/sites/claude/adapter.js",
+        "src/content/fonts.js",
+        "src/content/ui-css.js",
+        "src/content/layer.js",
+        "src/content/hud.js",
+        "src/content/draft.js",
+        "src/content/insert.js",
+        "src/content/expand.js",
+        "src/content/diag.js",
+        "src/content/panel.js",
+        "src/content/incognito.js",
+        "src/content/banner.js",
+        "src/content/quote.js",
+        "src/content/resume.js",
+        "src/sites/claude/page.js",
+        "src/content/boot.js"
+      ]
+    },
+    {
+      "matches": [
+        "https://chatgpt.com/*",
+        "https://chat.openai.com/*"
+      ],
+      "js": [
+        "src/injected/core.js",
+        "src/sites/chatgpt/bridge.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://chatgpt.com/*",
+        "https://chat.openai.com/*"
+      ],
+      "css": [
+        "src/content/styles.css"
+      ],
+      "js": [
+        "src/content/toast.js",
+        "src/content/bridge-client.js",
+        "src/vendor/o200k_base.js",
+        "src/core/tokens.js",
+        "src/core/store.js",
+        "src/core/lock.js",
+        "src/core/sites.js",
+        "src/core/compose.js",
+        "src/core/features.js",
+        "src/core/icons.js",
+        "src/sites/chatgpt/adapter.js",
+        "src/content/fonts.js",
+        "src/content/ui-css.js",
+        "src/content/layer.js",
+        "src/content/hud.js",
+        "src/content/draft.js",
+        "src/content/insert.js",
+        "src/content/expand.js",
+        "src/content/diag.js",
+        "src/content/panel.js",
+        "src/content/incognito.js",
+        "src/content/banner.js",
+        "src/content/quote.js",
+        "src/content/resume.js",
+        "src/content/boot.js"
+      ]
+    }
+  ],
+  "minimum_chrome_version": "111",
+  "homepage_url": "https://github.com/alihassan-coder/zen-chat-saver"
+}

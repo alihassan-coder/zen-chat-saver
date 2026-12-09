@@ -1,0 +1,8 @@
+# build output (attach dist/*.zip to a GitHub release instead)
+dist/
+node_modules/
+# local tool state
+.taste-skill/
+.upskill/
+*.log
+.DS_Store

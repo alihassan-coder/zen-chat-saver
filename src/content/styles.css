@@ -1,0 +1,3 @@
+/* The only Zen style that touches the site's own page: Panic hide (Ctrl+Shift+H) blurs it.
+   Everything Zen draws lives in its own shadow root and is styled by content/ui-css.js. */
+html.cc-panic body { filter: blur(22px) grayscale(1) !important; }

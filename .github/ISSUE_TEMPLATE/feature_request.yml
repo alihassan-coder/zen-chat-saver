@@ -1,0 +1,24 @@
+name: 💡 Feature idea
+description: Suggest something that would make Zen calmer or more useful
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like to do?
+      description: Describe the moment where Zen could help. The why matters more than the how.
+      placeholder: "When I come back to a saved chat, I want to…"
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How do you picture it?
+      description: Optional. A sketch, a screenshot of something similar, or a few words.
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Zen's promises
+      options:
+        - label: This keeps everything on the user's device (no servers, no tracking)
+        - label: This never sends a message for the user

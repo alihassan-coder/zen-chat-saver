@@ -1,0 +1,65 @@
+/* Zen toolbar popup. Tokens and the glass material come from ../../core/theme.css.
+   One small sheet of the same room as the library: soft light behind, recent chats on a pane of glass. */
+html { background: var(--bg); }
+body { width: 320px; margin: 0; padding: var(--s2) var(--s3) var(--s3); font: 13px/1.45 var(--font-ui); color: var(--text); -webkit-font-smoothing: antialiased; }
+body:not(.zen-ambient) { background: var(--bg); }
+body.zen-ambient { background-attachment: scroll; background-image:
+	radial-gradient(260px 200px at 0% 0%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 72%),
+	radial-gradient(240px 200px at 110% 105%, var(--lantern-soft), transparent 72%); }
+svg { flex: none; display: block; }
+
+.pp-header { display: flex; align-items: center; justify-content: space-between; height: 46px; margin-right: calc(var(--s1) * -1); padding-left: var(--s1); }
+.pp-brand { display: flex; align-items: center; gap: 10px; font-size: 15.5px; font-weight: 680; letter-spacing: -0.02em; }
+.pp-brand img { border-radius: 7px; box-shadow: 0 0 0 0.5px var(--glass-rim), 0 4px 12px -4px var(--accent-glow); }
+
+.pp-label { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s2); padding: var(--s2) var(--s2) 7px; font-size: 10.5px; font-weight: 650; letter-spacing: 0.09em; text-transform: uppercase; color: var(--text-3); }
+#pp-count { font-weight: 450; letter-spacing: 0; text-transform: none; font-size: 11px; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+/* recent chats sit on one pane of glass */
+.pp-list, .pp-empty {
+	margin: 0; padding: 5px; list-style: none; border-radius: var(--r-xl);
+	background-color: var(--glass); background-image: var(--glass-sheen);
+	-webkit-backdrop-filter: var(--blur-glass); backdrop-filter: var(--blur-glass);
+	box-shadow: var(--glass-hi), var(--glass-shadow);
+}
+.pp-item { position: relative; display: block; width: 100%; padding: 9px 11px 10px; text-align: left; color: var(--text); background: none; border: 0; border-radius: 14px; transition: background-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease, transform var(--dur-press) var(--ease-out); }
+.pp-item:active { transform: scale(0.98); }
+.pp-row1 { display: flex; align-items: center; gap: 6px; }
+.pp-title { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; letter-spacing: -0.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-time { flex: none; font-size: 11px; color: var(--text-3); font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.pp-sub { margin-top: 1px; font-size: 12px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-star { color: var(--star); display: inline-grid; filter: var(--lantern-glow); }
+.pp-list li + li .pp-item::before { content: ""; position: absolute; top: -1px; left: 11px; right: 11px; height: 1px; background: var(--line); transition: opacity var(--dur-fast) ease; }
+
+/* empty / locked: the Zen mark resting on a disc of glass, two calm lines */
+.pp-empty { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: var(--s5) var(--s4) var(--s4); text-align: center; color: var(--text-2); }
+.pp-empty::before {
+	content: ""; width: 52px; height: 52px; margin-bottom: var(--s3); border-radius: 50%;
+	background: url("../../../icons/icon48.png") center / 26px no-repeat, var(--glass-raised);
+	box-shadow: var(--glass-hi), var(--raised-shadow), 0 14px 34px -12px var(--accent-glow);
+}
+.pp-empty b { color: var(--text); font-size: 13.5px; font-weight: 620; }
+.pp-empty span { font-size: 12.5px; line-height: 1.5; text-wrap: balance; }
+.pp-empty span b { font-size: inherit; }
+
+.pp-actions { display: flex; gap: var(--s2); margin-top: var(--s3); }
+.pp-actions .btn { height: 38px; border-radius: 999px; padding: 0 var(--s4); }
+.pp-actions .btn-primary { flex: 1; }
+
+.pp-row {
+	display: flex; align-items: center; justify-content: space-between; gap: var(--s3); margin-top: var(--s3); padding: 11px 12px 11px 14px;
+	font-size: 12.5px; color: var(--text-2); border-radius: 16px; cursor: pointer;
+	background-color: var(--glass); background-image: var(--glass-sheen);
+	-webkit-backdrop-filter: var(--blur-glass); backdrop-filter: var(--blur-glass);
+	box-shadow: var(--glass-hi), var(--glass-shadow);
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.pp-item:hover { background: var(--glass-raised); box-shadow: var(--glass-hi), var(--raised-shadow); }
+	.pp-list li:hover + li .pp-item::before, .pp-list li + li:hover .pp-item::before { opacity: 0; }
+}
+/* Privacy blur, same as the library */
+.pp-blur .pp-title, .pp-blur .pp-sub { filter: blur(5px); }
+@media (prefers-reduced-transparency: reduce) {
+	.pp-list, .pp-empty, .pp-row { background-color: var(--surface); background-image: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}

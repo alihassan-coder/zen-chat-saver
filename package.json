@@ -1,0 +1,35 @@
+{
+  "name": "zen-chat-saver",
+  "private": true,
+  "version": "1.3.0",
+  "description": "Zen: save your incognito Claude and temporary ChatGPT chats privately on your device, with a live context meter, usage limits and token counts.",
+  "scripts": {
+    "test": "node --test --test-force-exit tests/*.test.js",
+    "build": "bash scripts/build.sh",
+    "e2e": "node tests/e2e/run.js dist/unpacked",
+    "screenshots": "bash scripts/screenshots.sh"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/alihassan-coder/zen-chat-saver.git"
+  },
+  "homepage": "https://github.com/alihassan-coder/zen-chat-saver#readme",
+  "bugs": {
+    "url": "https://github.com/alihassan-coder/zen-chat-saver/issues"
+  },
+  "keywords": [
+    "browser-extension",
+    "chrome-extension",
+    "firefox-addon",
+    "manifest-v3",
+    "claude",
+    "chatgpt",
+    "incognito",
+    "privacy",
+    "token-counter"
+  ],
+  "engines": {
+    "node": ">=20"
+  }
+}
