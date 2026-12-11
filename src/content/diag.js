@@ -28,6 +28,15 @@
 			['This chat', id ? { ok: true, text: `id ${id.slice(0, 8)}…` } : { ok: null, text: 'none yet: send a message' }],
 			['Private chat', inc?.isIncognito() ? { ok: true, text: 'yes' } : { ok: null, text: 'no (Save shows only in private chats)' }],
 			['Last message seen', seen('send', () => true) || { ok: null, text: 'none yet' }],
+			['Messages on screen', (() => {
+				let n = 0;
+				try {
+					n = CC.site.scrapeChat?.()?.messages?.length || 0;
+				} catch {
+					/* layout not recognised */
+				}
+				return n ? { ok: true, text: `${n} readable` } : { ok: null, text: 'none recognised' };
+			})()],
 			['Reading the chat back', seen('fetch', (v) => v === 'ok') || { ok: null, text: 'not tried yet' }],
 			['Turns kept in memory', id ? { ok: null, text: String(inc?._turns?.get(id)?.length || 0) } : null]
 		].filter(([, v]) => v);

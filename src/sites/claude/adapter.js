@@ -133,7 +133,8 @@
 	}
 
 	const CLAUDE_USER = ['[data-testid="user-message"]'];
-	const CLAUDE_ANSWER = ['.font-claude-response', '.font-claude-message', '[data-testid="assistant-message"]', '[data-is-streaming] .standard-markdown'];
+	// Several generations of claude.ai's markup; only the outermost match of a message is read.
+	const CLAUDE_ANSWER = ['[data-is-streaming]', '.font-claude-response', '.font-claude-message', '[class*="font-claude-response"]', '[data-testid="assistant-message"]', '.standard-markdown'];
 	function scrapeChat() {
 		const messages = scrapeFrom([...CLAUDE_USER, ...CLAUDE_ANSWER], (n) => (n.matches(CLAUDE_USER.join(', ')) ? 'user' : 'assistant'));
 		return messages.length ? { messages } : null;

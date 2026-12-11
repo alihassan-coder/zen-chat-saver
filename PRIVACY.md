@@ -3,7 +3,7 @@
 **Short version: Zen keeps everything on your device. It has no servers, no accounts, no analytics and no
 remote code. The only websites it talks to are the chat sites you are already using.**
 
-_Last updated: 11 December 2026 (version 1.4.0)._
+_Last updated: 11 December 2026 (version 1.4.1)._
 
 ## What Zen stores, and where
 

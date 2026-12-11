@@ -2,6 +2,19 @@
 
 All notable changes to Zen. Dates are release dates.
 
+## 1.4.1 · 11 December 2026 · "Listen"
+
+Found with a real claude.ai screenshot: Zen was connected and saw the private chat, but never noticed the
+message being sent ("Last message seen: none yet"), so it never learned the chat and Save had nothing to keep.
+
+- **A sent message is now recognised by what it is, not by one exact address**: any streamed reply from
+  claude.ai's API counts, whatever path claude.ai uses today. The chat id is read from the address, the
+  request body (also when it is packed inside a `Request` object), or the reply stream itself.
+- Replies streamed as **newline-delimited JSON** are read as well as server-sent events.
+- Reading the chat from the page matches more of claude.ai's current markup.
+- **Connection check** gains a "Messages on screen" line, so you can see whether Zen can read the page.
+- The "Alt C." shortcut hint no longer leaves its full stop on a line of its own.
+
 ## 1.4.0 · 11 December 2026 · "Glass"
 
 ### Save on Claude, made sturdy

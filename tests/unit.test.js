@@ -397,16 +397,19 @@ test('chatgpt bridge: re-reads a chat with the page\'s own headers; ignores forg
 	ch.port1.close(); evil.port1.close();
 });
 
-function loadClaudeBridge({ readStatus = 200 } = {}) {
+function loadClaudeBridge({ readStatus = 200, streams = {}, ndjson = {} } = {}) {
 	const calls = [];
 	const sse = (frames) => new Response(new ReadableStream({ start(c) { for (const f of frames) c.enqueue(new TextEncoder().encode(`data: ${f}\n\n`)); c.close(); } }), { headers: { 'content-type': 'text/event-stream' } });
 	const win = { listeners: {}, addEventListener(t, f) { (this.listeners[t] ||= []).push(f); }, dispatchEvent() {}, postMessage() {} };
 	const ORG = 'https://claude.ai/api/organizations/org-7/chat_conversations';
 	win.fetch = async function (url, opts = {}) {
 		if (this !== win) throw new TypeError('Illegal invocation');
-		url = String(url);
+		url = url instanceof Request ? url.url : String(url); // like real fetch, which reads a Request's address
+		if (!opts.method && arguments[0] instanceof Request) opts = { method: arguments[0].method };
 		calls.push({ url, method: opts.method || 'GET' });
 		if (url === ORG && opts.method === 'POST') return new Response(JSON.stringify({ uuid: 'conv-new-1', is_temporary: true }), { headers: { 'content-type': 'application/json' } });
+		for (const [re, frames] of Object.entries(streams)) if (new RegExp(re).test(url)) return sse(frames);
+		for (const [re, lines] of Object.entries(ndjson)) if (new RegExp(re).test(url)) return new Response(new ReadableStream({ start(c) { for (const l of lines) c.enqueue(new TextEncoder().encode(l + '\n')); c.close(); } }), { headers: { 'content-type': 'application/x-ndjson' } });
 		if (/\/completion$/.test(url)) return sse(['{"type":"message_start"}', '{"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"Hello "}}', '{"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"there."}}', '{"type":"message_limit","message_limit":{"windows":{}}}', '{"type":"message_stop"}']);
 		return new Response('{}', { status: readStatus, headers: { 'content-type': 'application/json' } });
 	};
@@ -457,6 +460,51 @@ test('claude bridge: a chat the site will not serve again is reported as missing
 	await settle(80);
 	assert.ok(got.some((m) => m.type === 'cc:conversation_missing' && m.payload.status === 404));
 	assert.ok(got.some((m) => m.type === 'cc:response' && m.requestId === 'r1' && !m.ok), 'the request fails so the saver falls back to what it saw');
+	ch.port1.close();
+});
+
+test('claude bridge: a message sent to an unknown address is still recognised by its streamed reply', async () => {
+	const frames = ['{"type":"message_start","message":{"conversation_uuid":"7f1c2a9e-1111-4222-8333-944455556666"}}', '{"type":"content_block_delta","delta":{"type":"text_delta","text":"Hi! What can I help you with today?"}}', '{"type":"message_stop"}'];
+	const { win, got, ch } = loadClaudeBridge({ streams: { '/api/v2/send-message$': frames } });
+	// No conversation id in the address, the body inside a Request object: the newest, least helpful shape.
+	const req = new Request('https://claude.ai/api/v2/send-message', { method: 'POST', body: JSON.stringify({ text: 'hello there' }) });
+	await (await win.fetch(req)).text();
+	await settle(120);
+	const starts = got.filter((m) => m.type === 'cc:generation_start');
+	assert.ok(starts.length >= 1, 'the send is noticed');
+	assert.ok(starts.some((m) => m.payload.conversationId === '7f1c2a9e-1111-4222-8333-944455556666'), 'the chat id is learned from the stream');
+	const turn = got.find((m) => m.type === 'cc:turn');
+	assert.ok(turn, 'the turn is reported');
+	assert.equal(turn.payload.prompt, 'hello there', 'the prompt is read from inside the Request object');
+	assert.equal(turn.payload.reply, 'Hi! What can I help you with today?');
+	assert.ok(got.some((m) => m.type === 'cc:generation_end'));
+	ch.port1.close();
+});
+
+test('claude bridge: the chat id can come from the request body', async () => {
+	const { win, got, ch } = loadClaudeBridge({ streams: { '/api/organizations/org-7/messages$': ['{"type":"content_block_delta","delta":{"type":"text_delta","text":"ok"}}'] } });
+	await (await win.fetch('https://claude.ai/api/organizations/org-7/messages', { method: 'POST', body: JSON.stringify({ conversation_uuid: 'conv-from-body', prompt: 'hey' }) })).text();
+	await settle(120);
+	const turn = got.find((m) => m.type === 'cc:turn');
+	assert.ok(turn && turn.payload.conversationId === 'conv-from-body' && turn.payload.orgId === 'org-7' && turn.payload.prompt === 'hey', JSON.stringify(turn));
+	ch.port1.close();
+});
+
+test('claude bridge: ordinary API posts that are not messages raise no events', async () => {
+	const { win, got, ch } = loadClaudeBridge();
+	await (await win.fetch('https://claude.ai/api/organizations/org-7/settings', { method: 'POST', body: '{"theme":"dark"}' })).text();
+	await settle(80);
+	assert.ok(!got.some((m) => /generation|turn/.test(m.type)), got.map((m) => m.type).join());
+	ch.port1.close();
+});
+
+test('claude bridge: replies streamed as newline-delimited JSON are read too', async () => {
+	const lines = ['{"type":"content_block_delta","delta":{"type":"text_delta","text":"Plain "}}', '{"type":"content_block_delta","delta":{"type":"text_delta","text":"lines."}}'];
+	const { win, got, ch } = loadClaudeBridge({ ndjson: { '/chat_conversations/conv-nd/completion$': lines } });
+	await (await win.fetch('https://claude.ai/api/organizations/org-7/chat_conversations/conv-nd/completion', { method: 'POST', body: JSON.stringify({ prompt: 'Say it plainly' }) })).text();
+	await settle(120);
+	const turn = got.find((m) => m.type === 'cc:turn');
+	assert.ok(turn && turn.payload.reply === 'Plain lines.' && turn.payload.prompt === 'Say it plainly', JSON.stringify(turn));
 	ch.port1.close();
 });
 

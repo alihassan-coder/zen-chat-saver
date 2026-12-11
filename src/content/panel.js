@@ -454,7 +454,10 @@
 			CC.diag?.render(body); // "Is Zen connected here?" first: what Zen can see on this page
 			const intro = el('div', 'z-sec');
 			const hint = el('div', 'z-hint');
-			hint.append('Everything Zen can do, and where to find it. Open or close this panel any time with ', el('span', 'z-kbd', 'Alt'), ' ', el('span', 'z-kbd', 'C'), '.');
+			const keys = el('span');
+			keys.style.whiteSpace = 'nowrap'; // keep "Alt C." together on one line
+			keys.append(el('span', 'z-kbd', 'Alt'), ' ', el('span', 'z-kbd', 'C'), '.');
+			hint.append('Everything Zen can do, and where to find it. Open or close this panel any time with ', keys);
 			intro.append(hint);
 			body.append(intro);
 			for (const g of CC.features.forSite(CC.site.id)) {

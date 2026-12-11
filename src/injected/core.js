@@ -86,8 +86,9 @@
 				const lines = buffer.split(/\r\n|\r|\n/);
 				buffer = lines.pop() || '';
 				for (const line of lines) {
-					if (!line.startsWith('data:')) continue;
-					const raw = line.slice(5).trim();
+					// Server-sent events ("data: {...}") or newline-delimited JSON ("{...}"), whichever the site uses.
+					const t = line.trim();
+					const raw = t.startsWith('data:') ? t.slice(5).trim() : t.startsWith('{') ? t : '';
 					if (raw) onData(raw);
 				}
 			}
