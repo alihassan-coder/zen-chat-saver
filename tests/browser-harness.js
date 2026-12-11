@@ -213,6 +213,30 @@ ${scripts}
       await wait(300);
     }
 
+    // ---- Worst case: no chat id, no stream, the site refuses: Save reads the chat from the page itself ----
+    {
+      const host = document.createElement('div'); host.id = 'onscreen';
+      const u = document.createElement('div'), a = document.createElement('div');
+      if (GPT) { u.setAttribute('data-message-author-role', 'user'); a.setAttribute('data-message-author-role', 'assistant'); }
+      else { u.setAttribute('data-testid', 'user-message'); a.className = 'font-claude-response'; }
+      u.textContent = 'What is on screen?'; a.textContent = 'Exactly this answer.';
+      host.append(u, a); document.querySelector('.center').prepend(host);
+      CC.incognito.current = null; CC.incognito.saved = false;
+      CC.site.fetchConversation = async () => { throw new Error('Claude returned 404'); };
+      CC.incognito._scan(); CC.incognito._renderSave(); await wait(100);
+      ok('with no chat id, Save is still ready when messages are on screen', !chip.disabled, chip.title);
+      chip.click(); await wait(200);
+      ok('the Save dialog opens, titled from the first message on screen', !hidden($('.z-overlay')) && $('.z-overlay input').value === 'What is on screen?', $('.z-overlay input').value);
+      $('.z-overlay .z-btn--primary').click(); await wait(600);
+      const all = await CC.store.getIndex();
+      const local = all.find((m) => m.id.startsWith('local-'));
+      const got = local && (await CC.store.getChat(local.id));
+      ok('the chat is saved from the page under a local id', got && got.messages.length === 2 && got.messages[0].role === 'user' && got.messages[1].text === 'Exactly this answer.', JSON.stringify(got));
+      host.remove();
+      CC.incognito.noteSession({ conversationId: CID });
+      await wait(300);
+    }
+
     // ---- privacy: nothing typed in incognito is written for draft rescue ----
     await typeInto('This is a private incognito message that is long enough');
     await wait(2200);
@@ -356,6 +380,9 @@ ${scripts}
     if (/[?&]shot/.test(location.search)) { // screenshot mode: stop with everything visible
       await CC.store.saveSnippet({ title: 'Review my code', body: 'Review this code for bugs, readability and edge cases.' });
       await typeInto('Explain the difference between a mutex and a semaphore');
+      const shotTab = (location.search.match(/shot=(guide|insert|saved)/) || [])[1];
+      if (shotTab) { fab.click(); await wait(500); [...$('.z-panel').querySelectorAll('.z-tab')].find((b) => b.textContent.toLowerCase() === shotTab)?.click(); await wait(600); CC.layer.root.activeElement?.blur(); throw new Error('__SHOT__'); }
+      if (/shot=dialog/.test(location.search)) { CC.incognito.saved = false; CC.incognito._openDialog(); await wait(600); throw new Error('__SHOT__'); }
       if (/shot=hud/.test(location.search)) { CC.toast('Saved · 8 messages'); await wait(900); throw new Error('__SHOT__'); }
       fab.click(); await wait(500); [...$('.z-panel').querySelectorAll('.z-tab')].find((b) => b.textContent === 'Now')?.click(); await wait(500); CC.layer.root.activeElement?.blur(); await wait(100); throw new Error('__SHOT__');
     }
@@ -403,7 +430,7 @@ ${scripts}
     ok('new chat does not inherit old saved state', /^Save$/.test(chip.textContent.trim()), chip.textContent);
 
     // ---- leaving incognito: button stays, Save chip goes ----
-    $('.titlebar span').textContent = 'Chat';
+    $('.titlebar span').textContent = 'Chat'; document.querySelector('h1').textContent = 'Good evening'; // the site drops its incognito heading too
     history.pushState(null, '', GPT ? '/' : '/new');
     await wait(2200);
     ok('button stays outside incognito but the Save chip is hidden', !hidden($('.z-dock')) && getComputedStyle($('.z-chip')).display === 'none');

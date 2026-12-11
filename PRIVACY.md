@@ -3,7 +3,7 @@
 **Short version: Zen keeps everything on your device. It has no servers, no accounts, no analytics and no
 remote code. The only websites it talks to are the chat sites you are already using.**
 
-_Last updated: 9 December 2026 (version 1.3.0)._
+_Last updated: 11 December 2026 (version 1.4.0)._
 
 ## What Zen stores, and where
 
@@ -16,8 +16,8 @@ Everything is kept in your browser's own extension storage (`chrome.storage.loca
 | An unsent message you were typing | Only in **normal** chats, if "Rescue unsent messages" is on | So a crash or reload can't lose it. Never in incognito or temporary chats. |
 | A passcode check value (salted, derived with PBKDF2) | Only if you turn on the passcode lock | To hide the library from casual snooping |
 
-While a chat is open, Zen also keeps the turns it has seen **in memory only**, so you can still save a
-private chat if the site refuses to return it. That memory disappears when you close or reload the tab,
+While a chat is open, Zen also keeps the turns it has seen **in memory only**, and can read the messages
+shown on the page, so you can still save a private chat if the site refuses to return it. That memory disappears when you close or reload the tab,
 and nothing from it is written anywhere unless you press Save.
 
 Saved chats are **not encrypted**. Anyone with access to your computer account and browser profile could

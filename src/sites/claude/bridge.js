@@ -9,7 +9,8 @@
 	const B = window.__zen;
 	if (!B) return;
 
-	const CONV = /^https:\/\/claude\.ai\/api\/organizations\/([^/]+)\/chat_conversations\/([^/?]+)/;
+	// Matched loosely on purpose: any claude.ai request that names an organisation and a conversation id.
+	const CONV = /^https:\/\/claude\.ai\/api\/(?:.*\/)?organizations\/([^/]+)\/(?:.*\/)?chat_conversations\/([^/?#]+)/i;
 	const CREATE = /^https:\/\/claude\.ai\/api\/organizations\/([^/]+)\/chat_conversations\/?(\?|$)/;
 	const meta = (url) => {
 		const m = url.match(CONV);
@@ -84,14 +85,17 @@
 				}
 			);
 		}
-		if (req.url.includes('/chat_conversations/') && req.url.includes('tree=')) {
+		// Any read of a conversation (with or without ?tree=): if the reply looks like one, pass it on.
+		if (req.method === 'GET' && req.url.includes('/chat_conversations/') && !/\/(completion|title|files|share)/.test(req.url)) {
 			const m = meta(req.url);
 			if (m && !res.ok) B.post('cc:conversation_missing', { ...m, status: res.status }); // deleted, never saved server-side, or not yours
 			if (m && res.ok) {
 				res
 					.clone()
 					.json()
-					.then((data) => B.post('cc:conversation', { ...m, data }))
+					.then((data) => {
+						if (data && typeof data === 'object' && Array.isArray(data.chat_messages)) B.post('cc:conversation', { ...m, data });
+					})
 					.catch(() => {});
 			}
 		}

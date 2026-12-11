@@ -1,7 +1,7 @@
 {
   "name": "zen-chat-saver",
   "private": true,
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Zen: save your incognito Claude and temporary ChatGPT chats privately on your device, with a live context meter, usage limits and token counts.",
   "scripts": {
     "test": "node --test --test-force-exit tests/*.test.js",

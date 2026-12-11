@@ -118,21 +118,53 @@
 		};
 	}
 
+	/**
+	 * The conversation as it is drawn on the page, oldest first: the last resort when neither the site's
+	 * data nor the stream gave Zen the chat. Only the outermost match counts, so a message is never read twice.
+	 */
+	function scrapeFrom(selectors, roleOf) {
+		const nodes = [...document.querySelectorAll(selectors.join(', '))].filter((n) => !n.parentElement?.closest(selectors.join(', ')));
+		const messages = [];
+		for (const n of nodes) {
+			const text = (n.innerText || n.textContent || '').replace(/\n{3,}/g, '\n\n').trim();
+			if (text) messages.push({ role: roleOf(n), text, at: null, files: [] });
+		}
+		return messages;
+	}
+
+	const CLAUDE_USER = ['[data-testid="user-message"]'];
+	const CLAUDE_ANSWER = ['.font-claude-response', '.font-claude-message', '[data-testid="assistant-message"]', '[data-is-streaming] .standard-markdown'];
+	function scrapeChat() {
+		const messages = scrapeFrom([...CLAUDE_USER, ...CLAUDE_ANSWER], (n) => (n.matches(CLAUDE_USER.join(', ')) ? 'user' : 'assistant'));
+		return messages.length ? { messages } : null;
+	}
+
 	// ---- page detection ----
 	let label = null;
 	let scannedAt = 0;
+	// Does this element say "this chat is incognito"? Text labels and icon badges count as they are; a
+	// button or switch labelled "Incognito" counts only while it is switched on (on a normal chat it is the
+	// control that starts an incognito one).
+	const isLabel = (t) => /^(you['’]re )?incognito( chat| mode)?$/i.test((t || '').trim());
+	function says(n) {
+		if (!n?.isConnected) return false;
+		const labelled = isLabel(n.getAttribute?.('aria-label')) || isLabel(n.getAttribute?.('title'));
+		if (!labelled) return n.childElementCount <= 2 && isLabel(n.textContent);
+		const toggle = n.matches('button, [role="button"], [role="switch"], [role="checkbox"], input');
+		const on = n.getAttribute('aria-pressed') === 'true' || n.getAttribute('aria-checked') === 'true' || /^(on|checked|active)$/.test(n.getAttribute('data-state') || '');
+		return !toggle || on;
+	}
 	function findIncognitoLabel() {
-		if (label?.isConnected && /^Incognito( chat)?$/.test(label.textContent.trim())) return label;
+		if (says(label)) return label;
 		// Scanning every element is costly; in a normal chat the answer stays "no", so look again only every 2 seconds.
 		if (Date.now() - scannedAt < 2000) return null;
 		scannedAt = Date.now();
-		for (const n of document.querySelectorAll('span, div, p, h1, h2, h3')) {
-			if (n.childElementCount > 2) continue;
-			const t = n.textContent?.trim();
-			if (t === 'Incognito chat' || t === 'Incognito') return (label = n);
+		for (const n of document.querySelectorAll('span, div, p, h1, h2, h3, [aria-label], [title]')) {
+			if (says(n)) return (label = n);
 		}
 		return (label = null);
 	}
+
 
 	CC.site = {
 		id: 'claude',
@@ -155,6 +187,7 @@
 		},
 		org,
 		parseChat,
+		scrapeChat,
 		metrics,
 		chatUrl: (id) => `https://claude.ai/chat/${id}`,
 		fetchConversation: (conversationId) => {

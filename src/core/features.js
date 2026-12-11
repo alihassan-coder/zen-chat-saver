@@ -7,7 +7,7 @@
 
 	// site: 'both' | 'claude' | 'chatgpt'. where: the plain-language place to click.
 	const FEATURES = [
-		{ group: 'Keep chats', title: 'Save an incognito / temporary chat', where: 'Round Zen button, then Save chat. Or Ctrl+Shift+S', text: 'Stored only in this browser. New messages are added automatically.', site: 'both' },
+		{ group: 'Keep chats', title: 'Save an incognito / temporary chat', where: 'The Save button next to the round Zen button. Or Ctrl+Shift+S', text: 'Stored only in this browser. New messages are added automatically.', site: 'both' },
 		{ group: 'Keep chats', title: 'Library with search', where: 'Zen button, then Open library', text: 'Search words, "exact phrases" and -excluded words. Sort, filter, star, tag, add notes.', site: 'both' },
 		{ group: 'Keep chats', title: 'Export and back up', where: 'Library, ... menu and Settings', text: 'Markdown, Markdown with front matter, web page, text, JSON, PDF. One-file backup and restore.', site: 'both' },
 		{ group: 'Move into the message box', title: 'Quote selected text', where: 'Select text on the page, then press the Quote button', text: 'Puts the selection into your message as a quote, ready for your reply.', site: 'both' },

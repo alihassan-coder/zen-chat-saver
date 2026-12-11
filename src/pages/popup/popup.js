@@ -23,7 +23,7 @@
 		const locked = !(await Zen.lock.isOpen());
 		const index = locked ? [] : await store.getIndex().catch(() => []);
 		els.empty.querySelector('b').textContent = locked ? 'Locked' : 'Nothing saved yet';
-		els.empty.querySelector('span').textContent = locked ? 'Open the library and enter your passcode to see your chats.' : 'Open an incognito Claude chat or a temporary ChatGPT chat and press Save chat.';
+		els.empty.querySelector('span').textContent = locked ? 'Open the library and enter your passcode to see your chats.' : 'Open an incognito Claude chat or a temporary ChatGPT chat and press Save.';
 		els.count.textContent = index.length ? `${index.length} saved` : '';
 		els.empty.classList.toggle('hidden', index.length > 0 && !locked);
 		els.list.classList.toggle('hidden', index.length === 0);

@@ -417,7 +417,7 @@
 				const q = this.filter.saved.trim().toLowerCase();
 				const shown = index.filter((c) => !q || c.title.toLowerCase().includes(q) || (c.preview || '').toLowerCase().includes(q)).slice(0, 10);
 				if (!shown.length) {
-					list.replaceChildren(index.length ? this._empty('search', 'No chat matches', 'Search looks at titles and the first message.') : this._empty('save', 'Nothing saved yet', `Open a ${CC.site.temporaryName} chat and press Save chat.`));
+					list.replaceChildren(index.length ? this._empty('search', 'No chat matches', 'Search looks at titles and the first message.') : this._empty('save', 'Nothing saved yet', `Open a ${CC.site.temporaryName} chat and press Save.`));
 					return;
 				}
 				list.replaceChildren(

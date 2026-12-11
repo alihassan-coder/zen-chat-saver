@@ -56,9 +56,10 @@ chat is and how much of your usage you have left.
 ### Keep your private chats
 - **Save chat** in any Claude incognito or ChatGPT temporary chat, with a title you choose. New messages
   are added to the same saved chat automatically.
-- **Works even when the site won't send the chat again.** Zen keeps the turns of the open chat in memory
-  while you talk, so Save still works if the site refuses to return a private chat. Nothing is written
-  until you press Save.
+- **Save that keeps working when a site changes.** Zen gets the chat three ways: the site's own data, the
+  turns it sees while you talk (kept in memory only), and the messages shown on the page. It saves the most
+  complete copy, so Save still works if the site refuses to return a private chat. Nothing is written until
+  you press Save.
 - **Library** with search (`"exact phrase"`, `-exclude`), sort, filters, stars, `#tags`, notes and a
   jump-to-prompt list. Chats are grouped by date.
 - **Continue a chat** in a new conversation, or **fork from any message**: Zen writes the prompt for you.
@@ -89,7 +90,8 @@ chat is and how much of your usage you have left.
 - Draws in its own isolated layer, positioned by measuring the site's message box, so site redesigns,
   new input fields and theme switches don't break it or make it overlap.
 - Uses the site's own font, follows its light or dark look, and stays small.
-- Light, dark and auto themes in the library; a collapsible sidebar (`[`), keyboard-friendly dropdowns.
+- Apple-style frosted glass in light and dark, with solid fallbacks; light, dark and auto themes in the
+  library; a collapsible sidebar (`[`), keyboard-friendly dropdowns.
 - A **Connection check** (panel → Guide) shows what Zen can see on the page, if something ever stops working.
 
 ## Install

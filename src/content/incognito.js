@@ -120,9 +120,23 @@
 			this.noteSession({ conversationId });
 		}
 
+		/** The messages drawn on the page right now (empty when the site's layout is not recognised). */
+		_onScreen() {
+			try {
+				return CC.site.scrapeChat?.()?.messages || [];
+			} catch {
+				return [];
+			}
+		}
+
 		/** The chat as Zen saw it go by, for when the site will not hand it over. */
 		_localChat(id) {
-			const messages = (this._turns.get(id) || []).filter((m) => m.text || m.files.length);
+			let messages = (this._turns.get(id) || []).filter((m) => m.text || m.files.length);
+			// The chat on screen: the page itself is a third copy, and often the most complete one.
+			if (id === this.current?.conversationId) {
+				const shown = this._onScreen();
+				if (shown.length > messages.length) messages = shown;
+			}
 			if (!messages.length) return null;
 			const first = messages.find((m) => m.role === 'user');
 			const title = this.current?.conversationId === id && this.current.title ? this.current.title : (first?.text || '').replace(/\s+/g, ' ').slice(0, 60) || CC.site.defaultTitle;
@@ -241,6 +255,7 @@
 				CC.layer.leave(this.bar, { ms: 150 });
 			}
 			if (chipChanged) CC.layer.schedule();
+			if (incognito && !this.current?.conversationId) this._renderSave(); // messages may have appeared before any id
 		}
 
 		// --- save / sync ---
@@ -276,6 +291,7 @@
 			try {
 				let chat = null;
 				try {
+					if (id.startsWith('local-')) throw new Error('no site id for this chat');
 					chat = CC.site.parseChat(await CC.site.fetchConversation(id));
 					if (chat && chat.id !== id) chat = null;
 					CC.diag?.note('fetch', chat ? 'ok' : 'unreadable');
@@ -285,7 +301,11 @@
 				// The site would not hand the chat over (or sent less than Zen saw): use what Zen saw go by.
 				const local = this._localChat(id);
 				if (local && (!chat || chat.messages.length < local.messages.length)) chat = { ...(chat || {}), ...local, title: chat?.title && !/^(Incognito|Temporary) chat$/.test(chat.title) ? chat.title : local.title };
-				if (!chat) throw new Error('No chat data');
+				if (!chat) {
+					CC.diag?.note('save', 'nothing to read');
+					if (announce) this._toast('Zen could not read this chat yet. Wait for the reply to finish, then press Save again.');
+					return null;
+				}
 				if (!chat.messages.length) {
 					if (announce) this._toast('Nothing to save yet - send a message first');
 					return null;
@@ -295,8 +315,9 @@
 				const saved = await this._persist(chat, { keepTitle: keepTitle && !title, announce: announce || !!title, seq });
 				if (announce && saved) this._toast(`Saved · ${saved.messages.length} messages`);
 				return saved;
-			} catch {
-				if (announce) this._toast('Save failed - please try again');
+			} catch (e) {
+				CC.diag?.note('save', e?.message || 'failed');
+				if (announce) this._toast(`Save failed: ${e?.message || 'unknown error'}. Please try again.`);
 				return null;
 			}
 		}
@@ -318,7 +339,7 @@
 
 		_renderSave() {
 			if (!this.saveBtn) return;
-			const ready = !!this.current?.conversationId;
+			const ready = !!this.current?.conversationId || this._onScreen().length > 0;
 			this.saveBtn.disabled = !ready;
 			this.saveBtn.classList.toggle('z-chip--done', this.saved);
 			this.saveLabel.textContent = this.saved ? `Saved · ${this.savedCount}` : 'Save';
@@ -337,7 +358,12 @@
 		}
 
 		async _onSaveClick() {
-			if (!this.current?.conversationId) return;
+			if (!this.current?.conversationId) {
+				// No id from the site, but the chat is right there on screen: save it under a local id.
+				if (!this._onScreen().length) return this._toast('Send a message first, then save the chat.');
+				this.current = { conversationId: `local-${Date.now().toString(36)}`, title: null };
+				this._temporaryIds.add(this.current.conversationId);
+			}
 			if (this.saved) {
 				const s = await this._sync({ announce: false, keepTitle: true });
 				this._toast(s ? `Updated · ${s.messages.length} messages` : 'Already up to date');

@@ -411,5 +411,81 @@ svg { display: block; flex: none; }
 .z-act--primary .z-actIco, :host([data-theme="dark"]) .z-act--primary .z-actIco { color: inherit !important; }
 .z-pMark { background: none !important; box-shadow: none !important; }
 .z-hud[data-side="edge"] { background: var(--z-backdrop, var(--z-bg)) !important; padding: 0 6px !important; }
+
+/* ===== Apple glass ======================================================================================
+   One material for every floating surface: a light (or graphite) tint that keeps text readable over any
+   page, a real backdrop blur with boosted saturation, a hairline edge, a lit top edge and soft depth.
+   No colour, no glow, no gradient. Inside the glass, controls use Apple's translucent system fills. */
+:host {
+	--z-mat: rgba(255, 255, 255, 0.76);
+	--z-mat-strong: rgba(255, 255, 255, 0.86);
+	--z-mat-blur: blur(24px) saturate(185%);
+	--z-mat-edge: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 0 0.5px rgba(255, 255, 255, 0.6);
+	--z-mat-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.12), 0 2px 6px -2px rgba(0, 0, 0, 0.08), 0 14px 36px -10px rgba(0, 0, 0, 0.2);
+	--z-fill-1: rgba(118, 118, 128, 0.08); --z-fill-2: rgba(118, 118, 128, 0.12); --z-fill-3: rgba(118, 118, 128, 0.18);
+}
+:host([data-theme="dark"]) {
+	--z-mat: rgba(34, 34, 36, 0.74);
+	--z-mat-strong: rgba(34, 34, 36, 0.86);
+	--z-mat-blur: blur(24px) saturate(165%);
+	--z-mat-edge: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 0 0 0.5px rgba(255, 255, 255, 0.06);
+	--z-mat-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.14), 0 2px 8px -2px rgba(0, 0, 0, 0.5), 0 18px 44px -12px rgba(0, 0, 0, 0.7);
+	--z-fill-1: rgba(118, 118, 128, 0.16); --z-fill-2: rgba(118, 118, 128, 0.24); --z-fill-3: rgba(118, 118, 128, 0.32);
+}
+.z-panel, .z-hudPop, .z-banner, .z-dialog, .z-toast {
+	background-color: var(--z-mat) !important; background-image: none !important;
+	-webkit-backdrop-filter: var(--z-mat-blur) !important; backdrop-filter: var(--z-mat-blur) !important;
+	box-shadow: var(--z-mat-edge), var(--z-mat-shadow) !important;
+}
+.z-dialog { background-color: var(--z-mat-strong) !important; }
+.z-toast { color: var(--z-text) !important; border-radius: 14px !important; }
+.z-toast > svg { color: var(--z-text) !important; }
+.z-fab, .z-chip, .z-chip--done {
+	background-color: var(--z-mat) !important; background-image: none !important;
+	-webkit-backdrop-filter: var(--z-mat-blur) !important; backdrop-filter: var(--z-mat-blur) !important;
+	box-shadow: var(--z-mat-edge), 0 0 0 0.5px rgba(0, 0, 0, 0.14), 0 2px 8px -2px rgba(0, 0, 0, 0.14) !important;
+}
+:host([data-theme="dark"]) .z-fab, :host([data-theme="dark"]) .z-chip { box-shadow: var(--z-mat-edge), 0 0 0 0.5px rgba(255, 255, 255, 0.16), 0 2px 10px -2px rgba(0, 0, 0, 0.55) !important; }
+.z-fab[aria-expanded="true"] { box-shadow: var(--z-mat-edge), 0 0 0 1.5px var(--z-text-3) !important; }
+.z-overlay { background: rgba(0, 0, 0, 0.18) !important; -webkit-backdrop-filter: blur(6px) !important; backdrop-filter: blur(6px) !important; }
+:host([data-theme="dark"]) .z-overlay { background: rgba(0, 0, 0, 0.45) !important; }
+/* controls inside the glass: system fills instead of solid greys */
+.z-tabs { background: var(--z-fill-2) !important; box-shadow: none !important; }
+.z-tabs::before { background: var(--z-mat-strong) !important; box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.12) !important; }
+:host([data-theme="dark"]) .z-tabs::before { background: rgba(99, 99, 102, 0.55) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08) !important; }
+.z-act:not(.z-act--primary), .z-btn:not(.z-btn--primary):not(.z-btn--ghost) { background-color: var(--z-fill-1) !important; background-image: none !important; box-shadow: none !important; border-color: transparent !important; }
+.z-input, .z-find .z-input { background-color: var(--z-fill-2) !important; border-color: transparent !important; box-shadow: none !important; }
+.z-input:focus { background-color: var(--z-mat-strong) !important; box-shadow: 0 0 0 3px var(--z-accent-soft) !important; }
+.z-item[data-active], .z-item:focus-visible { background: var(--z-fill-2) !important; }
+.z-sec + .z-sec, .z-pFoot { border-color: rgba(118, 118, 128, 0.18) !important; }
+@media (hover: hover) and (pointer: fine) {
+	.z-act:not(.z-act--primary):hover:not(:disabled), .z-btn:not(.z-btn--primary):not(.z-btn--ghost):hover:not(:disabled) { background-color: var(--z-fill-2) !important; }
+	.z-item:hover:not([aria-disabled="true"]) { background: var(--z-fill-1) !important; }
+	.z-fab:hover, .z-chip:hover:not(:disabled) { background-color: var(--z-mat-strong) !important; }
+}
+/* When the browser can't blur, or the user asked for less transparency: solid surfaces, same look. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+	:host { --z-mat: #ffffff; --z-mat-strong: #ffffff; }
+	:host([data-theme="dark"]) { --z-mat: #222224; --z-mat-strong: #222224; }
+}
+@media (prefers-reduced-transparency: reduce) {
+	:host { --z-mat: #ffffff; --z-mat-strong: #ffffff; }
+	:host([data-theme="dark"]) { --z-mat: #222224; --z-mat-strong: #222224; }
+}
+
+/* ===== Fixes from the UI audit ===== */
+.z-pBody { overflow-x: hidden !important; }
+.z-diag { grid-template-columns: minmax(0, 1fr) !important; }
+.z-diagRow { min-width: 0; }
+.z-diagVal { flex: 0 1 auto !important; min-width: 0; max-width: 60% !important; }
+/* status dots: green = fine, red = a problem, grey = not yet / not needed (never the accent colour) */
+.z-diagRow[data-ok="yes"] .z-diagDot { background: #34c759 !important; box-shadow: 0 0 0 3px rgba(52, 199, 89, 0.16) !important; }
+:host([data-theme="dark"]) .z-diagRow[data-ok="yes"] .z-diagDot { background: #30d158 !important; }
+.z-diagRow[data-ok="no"] .z-diagDot { background: #ff3b30 !important; box-shadow: 0 0 0 3px rgba(255, 59, 48, 0.14) !important; }
+:host([data-theme="dark"]) .z-diagRow[data-ok="no"] .z-diagDot { background: #ff453a !important; }
+.z-diagRow[data-ok="no"] .z-diagVal { color: #d70015 !important; }
+:host([data-theme="dark"]) .z-diagRow[data-ok="no"] .z-diagVal { color: #ff6961 !important; }
+/* "where to find it" in the Guide: quiet text, not orange */
+.z-where, :host(:not([data-theme="dark"])) .z-where { color: var(--z-text-3) !important; font-weight: 500 !important; }
 `;
 })();

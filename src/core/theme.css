@@ -322,3 +322,33 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ambient: none; --glass-sheen: none; --lantern-glow: none; --accent-glow: transparent; --accent-line: var(--accent); } }
 body.zen-ambient { background-image: none !important; background-color: var(--bg) !important; }
 .btn-primary, .btn-primary:hover:not(:disabled) { background-image: none !important; }
+
+/* ===== Apple glass for the extension pages ===============================================================
+   Light: a clear white material that still reads as a pane on a near-white page (opaque enough, with a
+   hairline edge, a lit top edge and soft depth). Dark: neutral graphite, no warm cast. No colour or glow. */
+:root {
+	--glass: rgba(255, 255, 255, 0.74); --glass-strong: rgba(255, 255, 255, 0.86); --glass-raised: rgba(255, 255, 255, 0.94);
+	--glass-control: rgba(118, 118, 128, 0.10); --glass-hover: rgba(118, 118, 128, 0.12);
+	--glass-rim: rgba(0, 0, 0, 0.09);
+	--glass-hi: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 0 0 0.5px rgba(255, 255, 255, 0.6);
+	--blur-glass: blur(24px) saturate(185%); --blur-glass-heavy: blur(32px) saturate(190%);
+}
+:root[data-theme="dark"] {
+	--glass: rgba(36, 36, 38, 0.72); --glass-strong: rgba(36, 36, 38, 0.86); --glass-raised: rgba(255, 255, 255, 0.08);
+	--glass-control: rgba(118, 118, 128, 0.20); --glass-hover: rgba(118, 118, 128, 0.26);
+	--glass-rim: rgba(255, 255, 255, 0.12);
+	--glass-hi: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 0 0 0.5px rgba(255, 255, 255, 0.05);
+	--blur-glass: blur(24px) saturate(165%); --blur-glass-heavy: blur(32px) saturate(170%);
+}
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme="light"]) {
+		--glass: rgba(36, 36, 38, 0.72); --glass-strong: rgba(36, 36, 38, 0.86); --glass-raised: rgba(255, 255, 255, 0.08);
+		--glass-control: rgba(118, 118, 128, 0.20); --glass-hover: rgba(118, 118, 128, 0.26);
+		--glass-rim: rgba(255, 255, 255, 0.12);
+		--glass-hi: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 0 0 0.5px rgba(255, 255, 255, 0.05);
+		--blur-glass: blur(24px) saturate(165%); --blur-glass-heavy: blur(32px) saturate(170%);
+	}
+}
+@media (prefers-reduced-transparency: reduce) {
+	:root { --glass: var(--surface); --glass-strong: var(--surface); }
+}

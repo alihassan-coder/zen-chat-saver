@@ -2,6 +2,32 @@
 
 All notable changes to Zen. Dates are release dates.
 
+## 1.4.0 · 11 December 2026 · "Glass"
+
+### Save on Claude, made sturdy
+- **Three independent ways to get the chat**, so a change on claude.ai no longer stops Save:
+  the site's own conversation data (now matched more loosely), the turns Zen sees streaming by, and
+  **the messages shown on the page itself**. Zen saves the most complete one.
+- **Save is never stuck**: if Zen can't learn the chat's id, it saves the chat under a local id.
+- **Clearer messages** when something goes wrong ("Zen could not read this chat yet…" instead of a
+  silent failure), and the reason shows up in **Guide → Connection check**.
+- Incognito detection also reads the page's "You're incognito" heading and incognito badges; a switched-off
+  incognito toggle on a normal chat no longer counts.
+
+### Apple glass, done right
+- A real frosted-glass material on the panel, popovers, notifications, banner, dialog, Zen button and Save
+  button: light or graphite tint, 24 px blur with boosted saturation, hairline edge, lit top edge and soft
+  depth. Controls inside use Apple's translucent system fills.
+- **Light mode fixed**: the library's glass was nearly transparent on the near-white page; it now reads as
+  proper panes. Dark glass lost its warm cast.
+- Solid fallbacks when the browser can't blur or the system asks for less transparency.
+
+### UI fixes
+- Connection check values no longer get cut off (and the panel no longer scrolls sideways).
+- Status dots are green / red / grey instead of all orange; "where to find it" lines in the Guide are quiet grey.
+- "Save" wording is consistent everywhere.
+- Tests now keep their downloads out of your Downloads folder and wait for their local server properly.
+
 ## 1.3.0 · 9 December 2026 · "Quiet"
 
 The first public release under the name **Zen** (formerly *Cairn*).

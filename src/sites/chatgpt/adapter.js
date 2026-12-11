@@ -80,6 +80,25 @@
 		return { tokens, count: chat.messages.length, model: chat.model, cachedUntil: null }; // no cache timer on ChatGPT
 	}
 
+	/**
+	 * The conversation as it is drawn on the page, oldest first: the last resort when neither the site's
+	 * data nor the stream gave Zen the chat. Only the outermost match counts, so a message is never read twice.
+	 */
+	function scrapeFrom(selectors, roleOf) {
+		const nodes = [...document.querySelectorAll(selectors.join(', '))].filter((n) => !n.parentElement?.closest(selectors.join(', ')));
+		const messages = [];
+		for (const n of nodes) {
+			const text = (n.innerText || n.textContent || '').replace(/\n{3,}/g, '\n\n').trim();
+			if (text) messages.push({ role: roleOf(n), text, at: null, files: [] });
+		}
+		return messages;
+	}
+
+	function scrapeChat() {
+		const messages = scrapeFrom(['[data-message-author-role="user"]', '[data-message-author-role="assistant"]'], (n) => (n.getAttribute('data-message-author-role') === 'user' ? 'user' : 'assistant'));
+		return messages.length ? { messages } : null;
+	}
+
 	CC.site = {
 		id: 'chatgpt',
 		name: 'ChatGPT',
@@ -96,6 +115,7 @@
 		contextLimit: () => 128000,
 		noteOrg() {},
 		parseChat,
+		scrapeChat,
 		metrics,
 		chatUrl: (id) => `https://chatgpt.com/c/${id}`,
 		fetchConversation: (conversationId) => CC.bridge.request('conversation', { conversationId }, { timeoutMs: 20000 })
